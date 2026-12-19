@@ -41,18 +41,21 @@ jobs:
           chmod 600 ~/.ssh/ec2_key
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
-      - name: Package application
-        run: |
-          tar --exclude='.git' --exclude='node_modules' -czf clouddesk.tar.gz .
+           - name: Package application
+             run: |
+          rm -f clouddesk.tar.gz
+          tar --exclude='.git' --exclude='node_modules' --exclude='clouddesk.tar.gz' -czf /tmp/clouddesk.tar.gz .
+          mv /tmp/clouddesk.tar.gz clouddesk.tar.gz
+          echo "Application packaged successfully"
 
-      - name: Copy application to EC2
+           - name: Copy application to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          scp -i ~/.ssh/ec2_key clouddesk.tar.gz \
-            "$EC2_USER@$EC2_HOST:/tmp/clouddesk.tar.gz"
-
+           scp -i ~/.ssh/ec2_key clouddesk.tar.gz \
+           "$EC2_USER@$EC2_HOST:/tmp/clouddesk.tar.gz"
+           echo "Application copied to EC2 successfully" 
       - name: Deploy application
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
